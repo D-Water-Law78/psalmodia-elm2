@@ -12,7 +12,7 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head><body>
 <title>Psalmodia</title>
-<script>try{var th=JSON.parse(localStorage.getItem('psalmodia:theme')||'null');if(th&&th!=='cierge')document.documentElement.dataset.theme=th;var ac=JSON.parse(localStorage.getItem('psalmodia:accent')||'null');if(ac)document.documentElement.dataset.accent=ac}catch(e){}</script>
+<script>try{var th=JSON.parse(localStorage.getItem('psalmodia-elm2:theme')||'null');if(th&&th!=='cierge')document.documentElement.dataset.theme=th;var ac=JSON.parse(localStorage.getItem('psalmodia-elm2:accent')||'null');if(ac)document.documentElement.dataset.accent=ac}catch(e){}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -905,8 +905,8 @@ const num = x => String(x).replace('.', ',');
 const norm = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('psalmodia:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('psalmodia:' + k, JSON.stringify(v)); } catch (e) {} }
+  get(k, d) { try { const v = localStorage.getItem('psalmodia-elm2:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('psalmodia-elm2:' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -914,7 +914,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DB = (() => {
   let p;
   const open = () => p || (p = new Promise((res, rej) => {
-    try { const r = indexedDB.open('psalmodia', 1); r.onupgradeneeded = () => r.result.createObjectStore('audio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    try { const r = indexedDB.open('psalmodia-elm2', 1); r.onupgradeneeded = () => r.result.createObjectStore('audio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
     catch (e) { rej(e); }
   }));
   const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
@@ -2637,7 +2637,7 @@ let simLast = performance.now();
    personnelle, vers le compteur GoatCounter : chemin /e/<m|a>/<appareil>/<date>/<chant>/<c|p>/<secondes>
    (m = l'iPhone du propriétaire, a = les autres ; c = écouté jusqu'au bout, p = en partie). La date est dans le
    chemin : une écoute gardée en attente (hors connexion, compteur pas encore prêt) garde son vrai jour. */
-const GC = 'psalmodia';   // adresse du compteur, ex. 'psalmodia' pour https://psalmodia.goatcounter.com
+const GC = '';   // adresse du compteur, ex. 'psalmodia' pour https://psalmodia.goatcounter.com
 const EC = {
   dev: store.get('dev', null) || (() => { const d = Math.random().toString(36).slice(2, 8); store.set('dev', d); return d; })(),
   cur: store.get('ecEnCours', null), last: null, saveAt: 0,
@@ -2683,7 +2683,7 @@ addEventListener('online', () => EC.envoyer());
 
 /* 24/11 : plus aucune position gardée (le user n'en veut pas pour l'instant) : ni le dernier chant à sa place à l'ouverture,
    ni les écoutes longues. À l'ouverture, l'appli remet seulement le dernier chant écouté, au début. */
-try { localStorage.removeItem('psalmodia:positions'); localStorage.removeItem('psalmodia:enCours'); } catch (e) {}
+try { localStorage.removeItem('psalmodia-elm2:positions'); localStorage.removeItem('psalmodia-elm2:enCours'); } catch (e) {}
 function load(id) {
   const tr = TR[id]; if (!tr) return;
   S.sync = null;
@@ -3470,7 +3470,7 @@ function matchTrack(base) {
 /* Stockage durable de l'audio : on copie les octets dans un Blob neuf (le fichier choisi dans Fichiers
    n'est qu'une copie temporaire qu'iOS efface), on l'écrit dans IndexedDB et on relit pour vérifier.
    Si IndexedDB refuse, on se rabat sur le stockage Cache du navigateur. */
-const AUDIO_CACHE = 'psalmodia-audio';
+const AUDIO_CACHE = 'psalmodia-elm2-audio';
 async function saveAudio(id, blob, name) {
   try {
     await DB.put(id, { blob, type: blob.type, name, size: blob.size });
@@ -3825,7 +3825,7 @@ const ACCENTS = [
   document.body.appendChild(st); })();   // après la feuille principale, pour passer devant les couleurs du thème
 const curAccent = () => ACCENTS.find(a => a.k === store.get('accent', null)) || null;
 const accentOf = t => { const a = curAccent(); return a ? (t.k === 'nacre' ? a.l[0] : a.d[0]) : t.ac; };
-function setAccent(k) { if (k) store.set('accent', k); else { try { localStorage.removeItem('psalmodia:accent'); } catch (e) {} } applyTheme(); render(true); updateUI(); }
+function setAccent(k) { if (k) store.set('accent', k); else { try { localStorage.removeItem('psalmodia-elm2:accent'); } catch (e) {} } applyTheme(); render(true); updateUI(); }
 const curTheme = () => { const k = store.get('theme', 'cierge'); return THEMES.find(t => t.k === ({nuit:'velours', olivier:'emeraude'}[k] || k)) || THEMES[0]; };   // retirés le 19/11 : Saphir de nuit (→ Saphir velours), Olivier (→ Émeraude)
 function applyTheme() {
   const t = curTheme();

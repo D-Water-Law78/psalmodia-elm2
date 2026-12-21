@@ -1,0 +1,30 @@
+# Copie psalmodia-elm2 : reprend toute seule chaque nouveauté de la vraie appli (D-Water-Law78/psalmodia),
+# toutes les 15 minutes environ, puis resépare le stockage (.github/copie.py).
+# Les changements faits ici sont gardés ; si un même passage a changé des deux côtés, la vraie appli l'emporte.
+name: Suivre Psalmodia
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: suivre-psalmodia
+jobs:
+  suivre:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reprendre la vraie appli
+        run: |
+          git config user.name "Psalmodia (copie auto)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags https://github.com/D-Water-Law78/psalmodia.git main:refs/remotes/vrai/main
+          if git merge-base --is-ancestor vrai/main HEAD; then echo "Déjà à jour"; exit 0; fi
+          MSG=$(git log -1 --format=%s vrai/main)
+          git merge --no-commit --no-ff -X theirs vrai/main || { git status; exit 1; }
+          python3 .github/copie.py
+          git add -A
+          git commit -m "Mise à jour depuis Psalmodia : $MSG"
+          git push
