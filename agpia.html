@@ -158,6 +158,9 @@
    choisie : blanche, et la lettrine entière dans le rond (diamètre x .477, comme les étapes de la Louange de Minuit) */
 .x7 .vh.fx .vn{font-family:'Agpia Heures',var(--f-lettrine);font-size:24.9px;opacity:.4;color:color-mix(in srgb,#fffaf0 72%,var(--night));text-shadow:0 1px 1.5px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.35)}
 .x7 .vh.fx.on .vn{font-size:27.6px;opacity:1;color:#fff;text-shadow:0 1px 1.5px rgba(0,0,0,.5),0 0 3px rgba(0,0,0,.3)}
+/* rubriques du haut : seule la bulle CHOISIE change (23/12, demande du user), lettrine entière dans le rond ; les autres restent comme dans l'appli */
+nav.ubande button.on .ul,nav.ubande button.on .ug{font-size:min(22px,5.5vw)}
+nav.ubande.st button.on .ul,nav.ubande.st button.on .ug{font-size:12.4px}
 
 .x7{padding-top:12px}.x7 .va{aspect-ratio:370/216}.x7 .vt{left:19%;right:19%;bottom:-4px}
 .x7k{margin:0;font-size:13.5px;color:var(--muted);white-space:nowrap}.x7k b{font-weight:600;color:var(--ivory)}
@@ -2372,7 +2375,7 @@ function segHTML() {
   requestAnimationFrame(() => { ubSerre(); ubLueur(); });
   const P = PERIODS[SEASON_NOW] || PERIODS.annuel, g = c => `linear-gradient(150deg,${c[0]},${c[1]})`;
   const E = {chants: [g(P.c), LT_LAT[P.name[0]] || 'Ϩ'], liturgie: ['linear-gradient(115deg,#b8860b 0%,#f5c542 24%,#fff8e7 50%,#d62839 76%,#8b0d1c 100%)', 'Ⲗ'],
-    tasbeha: [`linear-gradient(115deg,${tasPt(0)},${tasPt(.5)},${tasPt(1)})`, 'Ⲧ'], agpia: ['linear-gradient(150deg,#ee923e 0%,#e0ac42 26%,#3f97b4 58%,#1b2358 100%)', 'Ⲁ'], psaumes: [g(TEINTES.psaumes.c), 'Ⲯ', 'fond'],
+    tasbeha: [`linear-gradient(115deg,${tasPt(0)},${tasPt(.5)},${tasPt(1)})`, 'Ⲧ'], agpia: [new URLSearchParams(location.search).get('c') === 'louange' ? `linear-gradient(115deg,${tasPt(1)},${tasPt(.5)},${tasPt(0)})` : 'linear-gradient(150deg,#ee923e 0%,#e0ac42 26%,#3f97b4 58%,#1b2358 100%)', 'Ⲁ'], psaumes: [g(TEINTES.psaumes.c), 'Ⲯ', 'fond'],
     lectures: ['url(evangiles/christ-cercle-4ebc56.jpg) 50% 50%/109%,#120b06', '', 'img'], taranim: [g(TEINTES.taranim.c), 'Ϩ', 'fond']};
   const A = E[S.univ] || E.chants, rub = A[2] === 'img' ? 'linear-gradient(150deg,#e0b04a,#8a4a12)' : A[0];
   return `<nav class="ubande" style="--rub:${rub}">${UNIVS.filter(([k]) => E[k]).map(([k, n]) => { const [bg, lt, x = ''] = E[k];
@@ -5031,7 +5034,9 @@ const agJour = () => new Date(Date.now() - (AGV >= 7 ? 6 : 4) * 36e5).toDateStri
 const AGO = ['h1', 'h3', 'h6', 'h9', 'h11', 'h12', 'minuit'];   // les sept prières ; le voile est à part (heure monastique)
 const agCourante = () => { const n = agNow(); let r = 'minuit'; AGO.forEach(id => { if (id !== 'minuit' && agH(id).h0 <= n) r = id; }); return n >= agH('minuit').h0 ? 'minuit' : r; };
 // couleurs : la journée, du lever du soleil à la nuit
-const AG_DEG = [[0, [238, 146, 62]], [.17, [224, 172, 66]], [.36, [74, 158, 176]], [.52, [44, 116, 176]], [.68, [54, 84, 158]], [.82, [48, 58, 130]], [1, [24, 30, 78]]], AG_T = {h1: 0, h3: .17, h6: .36, h9: .5, h11: .64, h12: .78, voile: .9, minuit: 1};
+// 23/12 (essai, ?c=louange) : le dégradé de la Louange de Minuit (TAS_DEG) à l'envers, or à l'aube → bleu nuit à minuit
+const AG_LOU = AGQ.get('c') === 'louange';
+const AG_DEG = AG_LOU ? TAS_DEG.map(([t, k]) => [1 - t, k]).reverse() : [[0, [238, 146, 62]], [.17, [224, 172, 66]], [.36, [74, 158, 176]], [.52, [44, 116, 176]], [.68, [54, 84, 158]], [.82, [48, 58, 130]], [1, [24, 30, 78]]], AG_T = {h1: 0, h3: .17, h6: .36, h9: .5, h11: .64, h12: .78, voile: .9, minuit: 1};
 const agRGB = t => { t = clamp01(t); let k = 1; while (k < AG_DEG.length - 1 && AG_DEG[k][0] < t) k++; const [a, A0] = AG_DEG[k - 1], [b, B0] = AG_DEG[k], f = (t - a) / (b - a); return A0.map((v, j) => v + (B0[j] - v) * f); };
 const agPt = (t, d = 0) => `rgb(${agRGB(t).map(v => Math.round(v * (1 - d))).join(',')})`;
 const agSt = id => { const i = AGP.h.findIndex(h => h.id === id), t = AG_T[id], p = AGP.h[i - 1], n = AGP.h[i + 1]; return `--c1:${agPt(t)};--c2:${agPt(t, .34)};--ink:#fffaf0;--fa:${agPt(p ? (t + AG_T[p.id]) / 2 : t)};--fb:${agPt(n ? (t + AG_T[n.id]) / 2 : t)}`; };
@@ -5100,7 +5105,7 @@ AGP.h.forEach(H => {
     else if (ap) gr = 'Prières'; else if (i < 4 && p === 0) gr = 'Introduction'; else if (g === 'ps' || g === 'x') gr = 'Psaumes'; else gr = H.id === 'h1' ? 'Prière de l’aube' : 'Introduction';
     agAjoute(H.id, k, {gr, p}); }); });
 });
-TEINTES['agp-div'] = {name: 'Prières diverses', word: 'Ⲁ', c: ['#3f7fa6', '#152a4a']};
+TEINTES['agp-div'] = {name: 'Prières diverses', word: 'Ⲁ', c: AG_LOU ? [agPt(.8), agPt(1, .3)] : ['#3f7fa6', '#152a4a']};
 const AGG = [['Confession', /repentir|confession/], ['Communion', /communion/], ['Repas', /repas/], ['En toute occasion', /./]];
 { const reste = AGP.div.slice().sort((a, b) => (a === 'pretres') - (b === 'pretres')); AGG.forEach(([t, re]) => reste.filter(k => re.test(AGP.seg[k].t)).forEach(k => { reste.splice(reste.indexOf(k), 1); agAjoute('div', k, {gr: t, p: 0}); })); }
 /* ---- combien de psaumes par heure : 1, 2 ou tous. En court, ce sont les suivants chaque jour : tous finissent par être priés ----
@@ -5190,7 +5195,7 @@ function agLigne(x, i, hid) {   // V1 : les lignes des autres chants, avec leur 
 function agTitres(id) {
   const H = agH(id), L = AGT[id], N = H ? H.parts.length : 1, part = N > 1 ? AGS.part[id] || 0 : 0; let gr = '';
   return (N > 1 ? `<div class="agsg">${H.parts.map(([t], p) => `<button class="${p === part ? 'on' : ''}" data-act="agpart" data-id="${id}" data-p="${p}">${t}</button>`).join('')}</div>` : '')
-    + `<div class="agls" style="${H ? agSt(id) : '--c1:#3f7fa6;--c2:#152a4a'}">` + L.map((x, i) => { if (x.p !== part) return ''; const h = x.gr !== gr ? `${gr && AGV === 2 ? '</div>' : ''}<div class="sh mom"><h3>${x.gr}</h3></div>${AGV === 2 ? '<div class="agcs">' : ''}` : ''; gr = x.gr; return h + agLigne(x, i, id); }).join('') + (AGV === 2 ? '</div></div>' : '</div>');
+    + `<div class="agls" style="${H ? agSt(id) : `--c1:${TEINTES['agp-div'].c[0]};--c2:${TEINTES['agp-div'].c[1]}`}">` + L.map((x, i) => { if (x.p !== part) return ''; const h = x.gr !== gr ? `${gr && AGV === 2 ? '</div>' : ''}<div class="sh mom"><h3>${x.gr}</h3></div>${AGV === 2 ? '<div class="agcs">' : ''}` : ''; gr = x.gr; return h + agLigne(x, i, id); }).join('') + (AGV === 2 ? '</div></div>' : '</div>');
 }
 const agDiverses = () => `<div class="sh"><h2>Prières diverses</h2></div>${agTitres('div')}`;
 /* ---- V6 : la voûte du jour. Les heures vont du lever à minuit ; la prière du moment est dessous, avec un seul grand bouton ---- */
