@@ -154,9 +154,10 @@
 .agv .xre+.agav{margin:0 0 12px}
 .agv .vk{white-space:nowrap}
 /* bulles au repos : le chiffre se lit d'abord, la vigne reste derrière (à .5 et .3, tout se mélangeait) */
-/* 23/12 : comme les étapes de la Louange de Minuit (.nd .dot : 44 px, police 21 px) : la vigne officielle entière dans le rond, aussi claire que la lettre. Taille = diamètre x .477 */
-.x7 .vh.fx .vd{font-size:21px;color:#fffaf0}.x7 .vh.fx.on .vd{font-size:27.6px;color:#fff}
-.x7 .vh.fx .vn{opacity:1;font-family:'Agpia Heures',var(--f-lettrine);text-shadow:none}
+/* 23/12 (demande du user) : au repos, exactement les bulles de rubriques du haut (.ubande .ul : police 26 px pour un rond de 46, lettrine à .4 dans un rond à .72, même ombre) ;
+   choisie : blanche, et la lettrine entière dans le rond (diamètre x .477, comme les étapes de la Louange de Minuit) */
+.x7 .vh.fx .vn{font-family:'Agpia Heures',var(--f-lettrine);font-size:24.9px;opacity:.4;color:color-mix(in srgb,#fffaf0 72%,var(--night));text-shadow:0 1px 1.5px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.35)}
+.x7 .vh.fx.on .vn{font-size:27.6px;opacity:1;color:#fff;text-shadow:0 1px 1.5px rgba(0,0,0,.5),0 0 3px rgba(0,0,0,.3)}
 
 .x7{padding-top:12px}.x7 .va{aspect-ratio:370/216}.x7 .vt{left:19%;right:19%;bottom:-4px}
 .x7k{margin:0;font-size:13.5px;color:var(--muted);white-space:nowrap}.x7k b{font-weight:600;color:var(--ivory)}
