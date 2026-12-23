@@ -2375,7 +2375,7 @@ function segHTML() {
   requestAnimationFrame(() => { ubSerre(); ubLueur(); });
   const P = PERIODS[SEASON_NOW] || PERIODS.annuel, g = c => `linear-gradient(150deg,${c[0]},${c[1]})`;
   const E = {chants: [g(P.c), LT_LAT[P.name[0]] || 'Ϩ'], liturgie: ['linear-gradient(115deg,#b8860b 0%,#f5c542 24%,#fff8e7 50%,#d62839 76%,#8b0d1c 100%)', 'Ⲗ'],
-    tasbeha: [`linear-gradient(115deg,${tasPt(0)},${tasPt(.5)},${tasPt(1)})`, 'Ⲧ'], agpia: [new URLSearchParams(location.search).get('c') === 'louange' ? `linear-gradient(115deg,${tasPt(1)},${tasPt(.5)},${tasPt(0)})` : 'linear-gradient(150deg,#ee923e 0%,#e0ac42 26%,#3f97b4 58%,#1b2358 100%)', 'Ⲁ'], psaumes: [g(TEINTES.psaumes.c), 'Ⲯ', 'fond'],
+    tasbeha: [`linear-gradient(115deg,${tasPt(0)},${tasPt(.5)},${tasPt(1)})`, 'Ⲧ'], agpia: [new URLSearchParams(location.search).get('c') !== 'avant' ? `linear-gradient(115deg,${tasPt(1)},${tasPt(.5)},${tasPt(0)})` : 'linear-gradient(150deg,#ee923e 0%,#e0ac42 26%,#3f97b4 58%,#1b2358 100%)', 'Ⲁ'], psaumes: [g(TEINTES.psaumes.c), 'Ⲯ', 'fond'],
     lectures: ['url(evangiles/christ-cercle-4ebc56.jpg) 50% 50%/109%,#120b06', '', 'img'], taranim: [g(TEINTES.taranim.c), 'Ϩ', 'fond']};
   const A = E[S.univ] || E.chants, rub = A[2] === 'img' ? 'linear-gradient(150deg,#e0b04a,#8a4a12)' : A[0];
   return `<nav class="ubande" style="--rub:${rub}">${UNIVS.filter(([k]) => E[k]).map(([k, n]) => { const [bg, lt, x = ''] = E[k];
@@ -5034,8 +5034,8 @@ const agJour = () => new Date(Date.now() - (AGV >= 7 ? 6 : 4) * 36e5).toDateStri
 const AGO = ['h1', 'h3', 'h6', 'h9', 'h11', 'h12', 'minuit'];   // les sept prières ; le voile est à part (heure monastique)
 const agCourante = () => { const n = agNow(); let r = 'minuit'; AGO.forEach(id => { if (id !== 'minuit' && agH(id).h0 <= n) r = id; }); return n >= agH('minuit').h0 ? 'minuit' : r; };
 // couleurs : la journée, du lever du soleil à la nuit
-// 23/12 (essai, ?c=louange) : le dégradé de la Louange de Minuit (TAS_DEG) à l'envers, or à l'aube → bleu nuit à minuit
-const AG_LOU = AGQ.get('c') === 'louange';
+// 23/12, choix du user (anciennes couleurs : ?c=avant) : le dégradé de la Louange de Minuit (TAS_DEG) à l'envers, or à l'aube → bleu nuit à minuit
+const AG_LOU = AGQ.get('c') !== 'avant';
 const AG_DEG = AG_LOU ? TAS_DEG.map(([t, k]) => [1 - t, k]).reverse() : [[0, [238, 146, 62]], [.17, [224, 172, 66]], [.36, [74, 158, 176]], [.52, [44, 116, 176]], [.68, [54, 84, 158]], [.82, [48, 58, 130]], [1, [24, 30, 78]]], AG_T = {h1: 0, h3: .17, h6: .36, h9: .5, h11: .64, h12: .78, voile: .9, minuit: 1};
 const agRGB = t => { t = clamp01(t); let k = 1; while (k < AG_DEG.length - 1 && AG_DEG[k][0] < t) k++; const [a, A0] = AG_DEG[k - 1], [b, B0] = AG_DEG[k], f = (t - a) / (b - a); return A0.map((v, j) => v + (B0[j] - v) * f); };
 const agPt = (t, d = 0) => `rgb(${agRGB(t).map(v => Math.round(v * (1 - d))).join(',')})`;
